@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: supplier-service
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    flyway:
+      enabled: true
+      locations: classpath:db/migration
+
+server:
+  port: 8081
