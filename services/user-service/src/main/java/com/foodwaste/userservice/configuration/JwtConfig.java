@@ -28,7 +28,6 @@ public class JwtConfig {
         RSAPrivateKey privateKey = RsaKeyUtils.loadPrivateKey(new ClassPathResource("keys/private.pem"));
         RSAPublicKey publicKey = RsaKeyUtils.loadPublicKey(new ClassPathResource("keys/public.pem"));
 
-
         return new RSAKey.Builder(publicKey)
                 .privateKey(privateKey)
                 .build();

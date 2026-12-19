@@ -24,30 +24,27 @@ public class JwtService {
     @Value("${jwt.issuer}")
     private String issuer;
 
-    @Value("${jwt.key_id}")
-    private String keyId;
-
     public JwtService(JwtEncoder jwtEncoder, JwtDecoder jwtDecoder) {
         this.jwtEncoder = jwtEncoder;
         this.jwtDecoder = jwtDecoder;
     }
 
-    public String generateAccessToken(User user){
+    public String generateAccessToken(CustomUserDetails userDetails){
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(accessTokenExpiration))
-                .subject(user.getId().toString())
-                .claim("email", user.getEmail())
-                .claim("role", user.getRole())
+                .subject(userDetails.getId().toString())
+                .claim("email", userDetails.getUsername())
+                .claim("role", userDetails.getRole())
                 .claim("token_type", "ACCESS")
                 .build();
         return encodeToken(claims);
     }
 
-    public String generateRefreshToken(User user) {
+    public String generateRefreshToken(CustomUserDetails userDetails) {
 
         Instant now = Instant.now();
 
@@ -55,7 +52,7 @@ public class JwtService {
                 .issuer(issuer)
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(refreshTokenExpiration))
-                .subject(user.getId().toString())
+                .subject(userDetails.getId().toString())
                 .claim("token_type", "REFRESH")
                 .build();
 
@@ -85,22 +82,8 @@ public class JwtService {
         return encodeToken(claims);
     }
 
-    public UUID extractUserId(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
-    }
-
-    public String extractEmail(Jwt jwt) {
-        return jwt.getClaimAsString("email");
-    }
-
-    public String extractRole(Jwt jwt) {
-        return jwt.getClaimAsString("role");
-    }
-
     private String encodeToken(JwtClaimsSet claims){
-        JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256)
-                .keyId(keyId)
-                .build();
+        JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).build();
 
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }

@@ -14,7 +14,6 @@ public class RsaKeyUtils {
 
     public static RSAPrivateKey loadPrivateKey(Resource resource) throws Exception{
         String key = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-
         key = key.replace("-----BEGIN PRIVATE KEY-----", "")
                 .replace("-----END PRIVATE KEY-----", "")
                 .replaceAll("\\s", "");
@@ -29,8 +28,8 @@ public class RsaKeyUtils {
     public static RSAPublicKey loadPublicKey(Resource resource) throws Exception{
         String key = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
 
-        key = key.replace("-----BEGIN PRIVATE KEY-----", "")
-                .replace("-----END PRIVATE KEY-----", "")
+        key = key.replace("-----BEGIN PUBLIC KEY-----", "")
+                .replace("-----END PUBLIC KEY-----", "")
                 .replaceAll("\\s", "");
 
         byte[] decoded = Base64.getDecoder().decode(key);
