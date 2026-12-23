@@ -13,6 +13,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -28,6 +32,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final JwtDecoder jwtDecoder;
 
     @Value("${jwt.refresh_token_expiration}")
     private Long refreshTokenExpiration;
@@ -35,12 +40,13 @@ public class AuthService {
     @Value("${jwt.access_token_expiration}")
     private Long accessTokenExpiration;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenRepository refreshTokenRepository) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenRepository refreshTokenRepository, JwtDecoder jwtDecoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.jwtDecoder = jwtDecoder;
     }
 
     @Transactional
@@ -76,6 +82,45 @@ public class AuthService {
 
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, request.getPassword()));
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+
+        return issueTokens(customUserDetails, user);
+    }
+
+    @Transactional
+    public AuthTokenResult refreshAccessToken(String refreshToken){
+        Jwt jwt;
+        try{
+            jwt = jwtDecoder.decode(refreshToken);
+        }
+        catch (JwtException e){
+            throw new IllegalArgumentException("Invalid or expired refresh token");
+        }
+        if(!"REFRESH".equals(jwt.getClaimAsString("tokenType"))){
+            throw new IllegalArgumentException("Invalid refresh token");
+        };
+        String tokenHash = hashToken(refreshToken);
+        RefreshToken storedToken = refreshTokenRepository.findByTokenHash(tokenHash).orElseThrow(() -> new IllegalArgumentException("Refresh token not found or revoked!"));
+
+        if(storedToken.getRevokedAt() != null || storedToken.getExpiresAt().isBefore(Instant.now())){
+            throw new IllegalArgumentException("Refresh token revoked or expired!");
+        }
+
+        UUID userId = UUID.fromString(jwt.getSubject());
+
+        if(!storedToken.getUser().getId().equals(userId)){
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+
+        User user =  userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found!"));
+
+        storedToken.setRevokedAt(Instant.now());
+        refreshTokenRepository.save(storedToken);
+
+        CustomUserDetails customUserDetails = new CustomUserDetails(user);
+        return issueTokens(customUserDetails, user);
+    }
+
+    private AuthTokenResult issueTokens(CustomUserDetails customUserDetails, User user){
 
         String accessToken = jwtService.generateAccessToken(customUserDetails);
         String refreshToken = jwtService.generateRefreshToken(customUserDetails);

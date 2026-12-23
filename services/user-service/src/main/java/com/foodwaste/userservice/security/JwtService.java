@@ -53,7 +53,7 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(refreshTokenExpiration))
                 .subject(userDetails.getId().toString())
-                .claim("token_type", "REFRESH")
+                .claim("tokenType", "REFRESH")
                 .build();
 
         return encodeToken(claims);
@@ -61,7 +61,7 @@ public class JwtService {
 
     public String generateNewAccessToken(String refreshToken){
         Jwt jwt = jwtDecoder.decode(refreshToken);
-        String tokenType = jwt.getClaimAsString("token_type");
+        String tokenType = jwt.getClaimAsString("tokenType");
 
         if(!"REFRESH".equals(tokenType)){
             throw new RuntimeException("Invalid refresh token!");
@@ -76,7 +76,7 @@ public class JwtService {
                 .subject(jwt.getSubject())
                 .claim("email",  jwt.getClaimAsString("email"))
                 .claim("role", jwt.getClaimAsString("role"))
-                .claim("token_type", "ACCESS")
+                .claim("tokenType", "ACCESS")
                 .build();
 
         return encodeToken(claims);
