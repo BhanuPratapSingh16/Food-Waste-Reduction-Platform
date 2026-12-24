@@ -22,12 +22,6 @@ public class Supplier {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
-    private String email;
-
-    @Column(nullable = false)
-    private String phone;
-
     @Enumerated(EnumType.STRING)
     @Column(name="business_type")
     private BusinessType businessType;

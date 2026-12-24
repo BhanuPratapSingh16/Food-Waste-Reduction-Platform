@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class RegisterRequest {
+public class UpdateProfileRequest {
     @NotBlank
     private String name;
 

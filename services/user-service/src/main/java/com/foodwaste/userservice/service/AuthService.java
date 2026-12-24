@@ -3,6 +3,8 @@ package com.foodwaste.userservice.service;
 import com.foodwaste.userservice.dto.*;
 import com.foodwaste.userservice.entity.RefreshToken;
 import com.foodwaste.userservice.entity.User;
+import com.foodwaste.userservice.event.KafkaProducerService;
+import com.foodwaste.userservice.event.UserRegisteredEvent;
 import com.foodwaste.userservice.repository.RefreshTokenRepository;
 import com.foodwaste.userservice.repository.UserRepository;
 import com.foodwaste.userservice.security.CustomUserDetails;
@@ -33,6 +35,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtDecoder jwtDecoder;
+    private final KafkaProducerService kafkaProducerService;
 
     @Value("${jwt.refresh_token_expiration}")
     private Long refreshTokenExpiration;
@@ -40,13 +43,14 @@ public class AuthService {
     @Value("${jwt.access_token_expiration}")
     private Long accessTokenExpiration;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenRepository refreshTokenRepository, JwtDecoder jwtDecoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenRepository refreshTokenRepository, JwtDecoder jwtDecoder, KafkaProducerService kafkaProducerService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.jwtDecoder = jwtDecoder;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Transactional
@@ -66,6 +70,12 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .build();
         User savedUser = userRepository.save(user);
+
+        UserRegisteredEvent event = UserRegisteredEvent.builder()
+                .userId(user.getId())
+                .role(user.getRole().name())
+                .build();
+        kafkaProducerService.publishUserRegistered(event);
 
         return RegisterResponse.builder()
                 .id(savedUser.getId())

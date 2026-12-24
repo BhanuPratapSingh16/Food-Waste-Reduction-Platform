@@ -1,0 +1,3 @@
+ALTER TABLE suppliers
+    DROP COLUMN IF EXISTS email,
+    DROP COLUMN IF EXISTS phone;

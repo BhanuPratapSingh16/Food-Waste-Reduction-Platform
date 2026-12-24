@@ -1,6 +1,6 @@
 package com.foodwaste.supplierservice.controller;
 
-import com.foodwaste.supplierservice.dto.RegisterRequest;
+import com.foodwaste.supplierservice.dto.UpdateProfileRequest;
 import com.foodwaste.supplierservice.dto.SupplierByCityRequest;
 import com.foodwaste.supplierservice.dto.SupplierResponse;
 import com.foodwaste.supplierservice.service.SupplierService;
@@ -25,7 +25,7 @@ public class SupplierController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<SupplierResponse> register(@Valid @RequestBody RegisterRequest request, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<SupplierResponse> register(@Valid @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal Jwt jwt){
         UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(supplierService.register(request, userId));

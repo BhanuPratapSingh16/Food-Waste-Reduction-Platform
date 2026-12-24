@@ -1,6 +1,6 @@
 package com.foodwaste.supplierservice.service;
 
-import com.foodwaste.supplierservice.dto.RegisterRequest;
+import com.foodwaste.supplierservice.dto.UpdateProfileRequest;
 import com.foodwaste.supplierservice.dto.SupplierByCityRequest;
 import com.foodwaste.supplierservice.dto.SupplierResponse;
 import com.foodwaste.supplierservice.entity.Supplier;
@@ -21,7 +21,7 @@ public class SupplierService {
         this.supplierRepository = supplierRepository;
     }
 
-    public SupplierResponse register(RegisterRequest request, UUID userId){
+    public SupplierResponse updateProfile(UpdateProfileRequest request, UUID userId){
         Supplier supplier = supplierRepository.findByUserId(userId).orElseThrow(() -> new RuntimeException("User not registered"));
 
         supplier.setName(request.getName());
