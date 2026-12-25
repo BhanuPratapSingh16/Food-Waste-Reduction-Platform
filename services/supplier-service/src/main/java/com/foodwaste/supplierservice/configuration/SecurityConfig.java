@@ -18,9 +18,9 @@ public class SecurityConfig {
                 csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/suppliers/register")
-                    .hasAuthority("ROLE_SUPPLIER")
-                    .anyRequest().authenticated()
+                        .requestMatchers("/api/admin/suppliers/**").hasRole("ROLE_ADMIN")
+                        .requestMatchers("/api/suppliers/**").hasRole("ROLE_SUPPLIER")
+                        .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth ->
                     oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
@@ -29,7 +29,6 @@ public class SecurityConfig {
     }
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
-
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
         authoritiesConverter.setAuthoritiesClaimName("role");

@@ -70,4 +70,20 @@ public class SupplierService {
                             .build()
         ).toList();
     }
+
+    public List<SupplierResponse> getAllSuppliers() {
+        List<Supplier> suppliers = supplierRepository.findAll();
+
+        return suppliers.stream().map(
+                supplier ->
+                        SupplierResponse.builder()
+                                .name(supplier.getName())
+                                .address(supplier.getAddress())
+                                .city(supplier.getCity())
+                                .state(supplier.getState())
+                                .pincode(supplier.getPincode())
+                                .businessType(supplier.getBusinessType())
+                                .build()
+        ).toList();
+    }
 }

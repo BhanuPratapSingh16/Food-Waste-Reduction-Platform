@@ -24,21 +24,16 @@ public class SupplierController {
         this.supplierService = supplierService;
     }
 
-    @PostMapping("/register")
+    @PutMapping("/update")
     public ResponseEntity<SupplierResponse> register(@Valid @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal Jwt jwt){
         UUID userId = UUID.fromString(jwt.getSubject());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(supplierService.register(request, userId));
+        return ResponseEntity.status(HttpStatus.OK).body(supplierService.updateProfile(request, userId));
     }
 
     @GetMapping("/")
     public ResponseEntity<SupplierResponse> getSupplierById(@AuthenticationPrincipal Jwt jwt){
         UUID userId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.status(HttpStatus.OK).body(supplierService.getSupplierById(userId));
-    }
-
-    @PostMapping("/city")
-    public ResponseEntity<List<SupplierResponse>> findSuppliersByCity(@RequestBody SupplierByCityRequest request){
-        return ResponseEntity.status(HttpStatus.OK).body(supplierService.findSuppliersByCity(request));
     }
 }
