@@ -17,7 +17,6 @@ public class KafkaProducerService {
     public void publishUserRegistered(UserRegisteredEvent event){
         try{
             String message = objectMapper.writeValueAsString(event);
-            System.out.println("EVEBT : "+event);
             kafkaTemplate.send(
                 TOPIC,
                 event.getUserId().toString(),

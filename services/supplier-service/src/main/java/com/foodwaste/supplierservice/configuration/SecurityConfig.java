@@ -2,6 +2,7 @@ package com.foodwaste.supplierservice.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -11,6 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
@@ -18,8 +20,8 @@ public class SecurityConfig {
                 csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/admin/suppliers/**").hasRole("ROLE_ADMIN")
-                        .requestMatchers("/api/suppliers/**").hasRole("ROLE_SUPPLIER")
+                        .requestMatchers("/api/admin/suppliers/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/suppliers/**").hasAuthority("ROLE_SUPPLIER")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth ->
@@ -27,6 +29,7 @@ public class SecurityConfig {
                 )
                 .build();
     }
+
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();

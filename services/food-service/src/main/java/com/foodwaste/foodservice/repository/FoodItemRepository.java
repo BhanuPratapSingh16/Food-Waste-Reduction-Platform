@@ -1,4 +1,9 @@
 package com.foodwaste.foodservice.repository;
 
-public interface FoodItemRepository {
+import com.foodwaste.foodservice.entity.FoodItem;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.UUID;
+
+public interface FoodItemRepository extends JpaRepository<FoodItem, UUID> {
 }

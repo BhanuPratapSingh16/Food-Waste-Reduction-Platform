@@ -8,8 +8,10 @@ CREATE TABLE food_items(
     price DECIMAL(10, 2) not null,
     prepared_at TIMESTAMPTZ,
     expiry_at TIMESTAMPTZ NOT NULL,
+    supplier_name VARCHAR(100),
     pickup_address TEXT,
-    pickup_city VARCHAR(100),
+    pickup_city VARCHAR(50),
+    pickup_state VARCHAR(50),
     pickup_pincode VARCHAR(10),
 
     status VARCHAR(30) NOT NULL DEFAULT 'AVAILABLE',

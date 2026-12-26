@@ -6,6 +6,6 @@ import java.util.UUID;
 
 @Data
 public class UserRegisteredEvent {
-    UUID userId;
-    String role;
+    private UUID userId;
+    private String role;
 }

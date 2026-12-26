@@ -39,9 +39,30 @@ public class FoodItem {
     @Column(precision = 10, scale = 2)
     private BigDecimal price;
 
+    @Column(name = "supplier_name")
+    private String supplierName;
+
     @Column(name = "prepared_at")
     private Instant preparedAt;
 
     @Column(name = "expiry_at", nullable = false)
     private Instant expiryAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column
+    private FoodItemStatus status;
+
+    @Column(name = "pickup_address", nullable = false)
+    private String pickupAddress;
+
+    @Column(name = "pickup_city", nullable = false)
+    private String pickupCity;
+
+    @Column(name = "pickup_state", nullable = false)
+    private String pickupState;
+
+    @Column(name = "pickup_pincode", nullable = false)
+    private String pickupPincode;
+
+
 }
