@@ -8,11 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -30,5 +28,17 @@ public class FoodController {
         UUID supplierId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(foodService.addFoodItem(supplierId, request));
+    }
+
+    @GetMapping("/my-listings")
+    public ResponseEntity<List<FoodResponse>> getFoodItemsBySupplier(@AuthenticationPrincipal Jwt jwt){
+        UUID supplierId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(foodService.getFoodItemsBySupplier(supplierId));
+    }
+
+    @GetMapping("/my-listings/{id}")
+    public ResponseEntity<FoodResponse> getFoodItemBySupplierAndId(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id){
+        UUID supplierId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(foodService.getFoodItemBySupplierAndId(supplierId, id));
     }
 }

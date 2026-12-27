@@ -10,6 +10,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -49,22 +50,39 @@ public class FoodService {
 
         FoodItem savedItem = foodItemRepository.save(foodItem);
 
-        return FoodResponse.builder().
-                id(savedItem.getId())
-                .supplierId(savedItem.getSupplierId())
-                .name(savedItem.getName())
-                .description(savedItem.getDescription())
-                .quantity(savedItem.getQuantity())
-                .unit(savedItem.getUnit())
-                .price(savedItem.getPrice())
-                .preparedAt(savedItem.getPreparedAt())
-                .expiryAt(savedItem.getExpiryAt())
-                .status(savedItem.getStatus())
-                .supplierName(savedItem.getSupplierName())
-                .pickupAddress(savedItem.getPickupAddress())
-                .pickupCity(savedItem.getPickupCity())
-                .pickupState(savedItem.getPickupState())
-                .pickupPincode(savedItem.getPickupPincode())
+        return buildFoodResponse(savedItem);
+    }
+
+    public List<FoodResponse> getFoodItemsBySupplier(UUID supplierId) {
+        List<FoodItem> foodItems = foodItemRepository.getFoodItemsBySupplierId(supplierId);
+        return foodItems.stream().map(
+                this::buildFoodResponse
+        ).toList();
+    }
+
+    public FoodResponse getFoodItemBySupplierAndId(UUID supplierId, UUID id) {
+        FoodItem foodItem = foodItemRepository.getFoodItemByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
+        return buildFoodResponse(foodItem);
+
+    }
+
+    private FoodResponse buildFoodResponse(FoodItem foodItem){
+         return FoodResponse.builder().
+                id(foodItem.getId())
+                .supplierId(foodItem.getSupplierId())
+                .name(foodItem.getName())
+                .description(foodItem.getDescription())
+                .quantity(foodItem.getQuantity())
+                .unit(foodItem.getUnit())
+                .price(foodItem.getPrice())
+                .preparedAt(foodItem.getPreparedAt())
+                .expiryAt(foodItem.getExpiryAt())
+                .status(foodItem.getStatus())
+                .supplierName(foodItem.getSupplierName())
+                .pickupAddress(foodItem.getPickupAddress())
+                .pickupCity(foodItem.getPickupCity())
+                .pickupState(foodItem.getPickupState())
+                .pickupPincode(foodItem.getPickupPincode())
                 .build();
     }
 }
