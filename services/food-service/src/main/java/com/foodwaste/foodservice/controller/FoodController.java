@@ -2,6 +2,7 @@ package com.foodwaste.foodservice.controller;
 
 import com.foodwaste.foodservice.dto.FoodRequest;
 import com.foodwaste.foodservice.dto.FoodResponse;
+import com.foodwaste.foodservice.dto.UpdateFoodStatusRequest;
 import com.foodwaste.foodservice.service.FoodService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -40,5 +41,11 @@ public class FoodController {
     public ResponseEntity<FoodResponse> getFoodItemBySupplierAndId(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id){
         UUID supplierId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(foodService.getFoodItemBySupplierAndId(supplierId, id));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<FoodResponse> updateFoodItemStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, UpdateFoodStatusRequest request){
+        UUID supplierId = UUID.fromString(jwt.getSubject());
+        return ResponseEntity.ok(foodService.updateFoodItemStatus(supplierId, id, request));
     }
 }

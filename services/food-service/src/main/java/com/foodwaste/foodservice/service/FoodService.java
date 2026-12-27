@@ -4,6 +4,7 @@ import com.foodwaste.foodservice.client.SupplierClient;
 import com.foodwaste.foodservice.dto.FoodRequest;
 import com.foodwaste.foodservice.dto.FoodResponse;
 import com.foodwaste.foodservice.dto.SupplierResponse;
+import com.foodwaste.foodservice.dto.UpdateFoodStatusRequest;
 import com.foodwaste.foodservice.entity.FoodItem;
 import com.foodwaste.foodservice.repository.FoodItemRepository;
 import org.modelmapper.ModelMapper;
@@ -64,6 +65,13 @@ public class FoodService {
         FoodItem foodItem = foodItemRepository.getFoodItemByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
         return buildFoodResponse(foodItem);
 
+    }
+
+    public FoodResponse updateFoodItemStatus(UUID supplierId, UUID id, UpdateFoodStatusRequest request) {
+        FoodItem foodItem = foodItemRepository.getFoodItemByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
+        foodItem.setStatus(request.getStatus());
+        foodItemRepository.save(foodItem);
+        return buildFoodResponse(foodItem);
     }
 
     private FoodResponse buildFoodResponse(FoodItem foodItem){
