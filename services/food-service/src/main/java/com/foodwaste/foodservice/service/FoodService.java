@@ -6,6 +6,8 @@ import com.foodwaste.foodservice.dto.FoodResponse;
 import com.foodwaste.foodservice.dto.SupplierResponse;
 import com.foodwaste.foodservice.dto.UpdateFoodStatusRequest;
 import com.foodwaste.foodservice.entity.FoodItem;
+import com.foodwaste.foodservice.event.FoodListedEvent;
+import com.foodwaste.foodservice.event.KafkaProducerService;
 import com.foodwaste.foodservice.repository.FoodItemRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -18,10 +20,12 @@ import java.util.UUID;
 public class FoodService {
     private final FoodItemRepository foodItemRepository;
     private final SupplierClient supplierClient;
+    private final KafkaProducerService kafkaProducerService;
 
-    public FoodService(FoodItemRepository foodItemRepository, SupplierClient supplierClient) {
+    public FoodService(FoodItemRepository foodItemRepository, SupplierClient supplierClient, KafkaProducerService kafkaProducerService) {
         this.foodItemRepository = foodItemRepository;
         this.supplierClient = supplierClient;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Transactional
@@ -50,6 +54,25 @@ public class FoodService {
                 .build();
 
         FoodItem savedItem = foodItemRepository.save(foodItem);
+
+        FoodListedEvent event = FoodListedEvent.builder().
+                id(foodItem.getId())
+                .supplierId(foodItem.getSupplierId())
+                .name(foodItem.getName())
+                .description(foodItem.getDescription())
+                .quantity(foodItem.getQuantity())
+                .unit(foodItem.getUnit())
+                .price(foodItem.getPrice())
+                .preparedAt(foodItem.getPreparedAt())
+                .expiryAt(foodItem.getExpiryAt())
+                .status(foodItem.getStatus())
+                .supplierName(foodItem.getSupplierName())
+                .pickupAddress(foodItem.getPickupAddress())
+                .pickupCity(foodItem.getPickupCity())
+                .pickupState(foodItem.getPickupState())
+                .pickupPincode(foodItem.getPickupPincode())
+                .build();
+        kafkaProducerService.publishFoodListed(event);
 
         return buildFoodResponse(savedItem);
     }
