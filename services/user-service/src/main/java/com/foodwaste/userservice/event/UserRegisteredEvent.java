@@ -9,5 +9,6 @@ import java.util.UUID;
 @Builder
 public class UserRegisteredEvent {
     private UUID userId;
+    private String name;
     private String role;
 }

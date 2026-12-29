@@ -73,6 +73,7 @@ public class AuthService {
 
         UserRegisteredEvent event = UserRegisteredEvent.builder()
                 .userId(user.getId())
+                .name(user.getName())
                 .role(user.getRole().name())
                 .build();
         kafkaProducerService.publishUserRegistered(event);
