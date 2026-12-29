@@ -22,7 +22,7 @@ public class SupplierController {
         this.supplierService = supplierService;
     }
 
-    @PutMapping("/update")
+    @PatchMapping("/update")
     public ResponseEntity<SupplierResponse> register(@Valid @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal Jwt jwt){
         UUID userId = UUID.fromString(jwt.getSubject());
 
