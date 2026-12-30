@@ -3,8 +3,6 @@ CREATE TABLE food_items(
     supplier_id uuid not null,
     name VARCHAR(50) not null,
     description TEXT,
-    quantity DECIMAL(10, 2) not null,
-    unit VARCHAR(20) NOT NULL,
     price DECIMAL(10, 2) not null,
     prepared_at TIMESTAMPTZ,
     expiry_at TIMESTAMPTZ NOT NULL,
@@ -16,7 +14,6 @@ CREATE TABLE food_items(
 
     status VARCHAR(30) NOT NULL DEFAULT 'AVAILABLE',
 
-    CONSTRAINT chk_food_quantity CHECK (quantity > 0),
     CONSTRAINT chk_food_status CHECK (
         status IN (
                    'AVAILABLE',

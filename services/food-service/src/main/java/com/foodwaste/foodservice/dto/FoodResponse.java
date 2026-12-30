@@ -16,8 +16,6 @@ public class FoodResponse {
     private UUID supplierId;
     private String name;
     private String description;
-    private BigDecimal quantity;
-    private String unit;
     private BigDecimal price;
     private Instant preparedAt;
     private Instant expiryAt;

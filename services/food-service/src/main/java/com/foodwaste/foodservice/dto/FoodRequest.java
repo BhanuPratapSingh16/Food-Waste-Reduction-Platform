@@ -12,13 +12,9 @@ import java.time.Instant;
 public class FoodRequest {
     @NotBlank
     private String name;
+
+    @NotBlank
     private String description;
-
-    @NotNull
-    private BigDecimal quantity;
-
-    @NotNull
-    private String unit;
 
     @NotNull
     private BigDecimal price;

@@ -9,7 +9,9 @@ import java.util.UUID;
 
 public interface FoodItemRepository extends JpaRepository<FoodItem, UUID> {
 
-    List<FoodItem> getFoodItemsBySupplierId(UUID supplierId);
+    List<FoodItem> findBySupplierId(UUID supplierId);
 
-    Optional<FoodItem> getFoodItemByIdAndSupplierId(UUID id, UUID supplierId);
+    Optional<FoodItem> findByIdAndSupplierId(UUID id, UUID supplierId);
+
+
 }

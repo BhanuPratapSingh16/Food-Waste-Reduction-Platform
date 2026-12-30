@@ -40,8 +40,6 @@ public class FoodService {
                 .name(request.getName())
                 .supplierId(supplierId)
                 .description(request.getDescription())
-                .quantity(request.getQuantity())
-                .unit(request.getUnit())
                 .price(request.getPrice())
                 .preparedAt(request.getPreparedAt())
                 .expiryAt(request.getExpiryAt())
@@ -60,8 +58,6 @@ public class FoodService {
                 .supplierId(foodItem.getSupplierId())
                 .name(foodItem.getName())
                 .description(foodItem.getDescription())
-                .quantity(foodItem.getQuantity())
-                .unit(foodItem.getUnit())
                 .price(foodItem.getPrice())
                 .preparedAt(foodItem.getPreparedAt())
                 .expiryAt(foodItem.getExpiryAt())
@@ -78,22 +74,27 @@ public class FoodService {
     }
 
     public List<FoodResponse> getFoodItemsBySupplier(UUID supplierId) {
-        List<FoodItem> foodItems = foodItemRepository.getFoodItemsBySupplierId(supplierId);
+        List<FoodItem> foodItems = foodItemRepository.findBySupplierId(supplierId);
         return foodItems.stream().map(
                 this::buildFoodResponse
         ).toList();
     }
 
     public FoodResponse getFoodItemBySupplierAndId(UUID supplierId, UUID id) {
-        FoodItem foodItem = foodItemRepository.getFoodItemByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
+        FoodItem foodItem = foodItemRepository.findByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
         return buildFoodResponse(foodItem);
 
     }
 
     public FoodResponse updateFoodItemStatus(UUID supplierId, UUID id, UpdateFoodStatusRequest request) {
-        FoodItem foodItem = foodItemRepository.getFoodItemByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
+        FoodItem foodItem = foodItemRepository.findByIdAndSupplierId(id, supplierId).orElseThrow(() -> new RuntimeException("No such item exists!"));
         foodItem.setStatus(request.getStatus());
         foodItemRepository.save(foodItem);
+        return buildFoodResponse(foodItem);
+    }
+
+    public FoodResponse getFoodItemById(UUID id){
+        FoodItem foodItem = foodItemRepository.findById(id).orElseThrow(() -> new RuntimeException("Food item does not exist!"));
         return buildFoodResponse(foodItem);
     }
 
@@ -103,8 +104,6 @@ public class FoodService {
                 .supplierId(foodItem.getSupplierId())
                 .name(foodItem.getName())
                 .description(foodItem.getDescription())
-                .quantity(foodItem.getQuantity())
-                .unit(foodItem.getUnit())
                 .price(foodItem.getPrice())
                 .preparedAt(foodItem.getPreparedAt())
                 .expiryAt(foodItem.getExpiryAt())

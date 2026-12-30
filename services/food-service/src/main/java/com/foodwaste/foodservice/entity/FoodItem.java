@@ -27,14 +27,8 @@ public class FoodItem {
     @Column(nullable = false)
     private String name;
 
-    @Column
-    private String description;
-
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal quantity;
-
     @Column(nullable = false)
-    private String unit;
+    private String description;
 
     @Column(precision = 10, scale = 2)
     private BigDecimal price;
@@ -63,6 +57,4 @@ public class FoodItem {
 
     @Column(name = "pickup_pincode", nullable = false)
     private String pickupPincode;
-
-
 }
