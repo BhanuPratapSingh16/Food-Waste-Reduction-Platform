@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/orders/")
+@RequestMapping("/api/orders")
 public class OrderController {
 
     private final OrderService orderService;

@@ -8,6 +8,7 @@ import com.foodwaste.orderservice.entity.OrderStatus;
 import com.foodwaste.orderservice.repository.OrderItemRepository;
 import com.foodwaste.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,6 +29,7 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
+    @Transactional
     public OrderResponse createOrder(UUID customerId, OrderRequest request){
         Order order = new Order();
 
@@ -38,7 +40,7 @@ public class OrderService {
 
         List<OrderItem> orderItems = new ArrayList<>();
 
-        BigDecimal totalAmount = BigDecimal.valueOf(0);
+        BigDecimal totalAmount = BigDecimal.ZERO;
         UUID supplierId = null;
 
         for(OrderItemRequest orderItemRequest:orderItemRequests){
@@ -48,16 +50,16 @@ public class OrderService {
                 supplierId = response.getSupplierId();
             }
 
-            if(supplierId != response.getSupplierId()){
+            if(!supplierId.equals(response.getSupplierId())){
                 throw new RuntimeException("Supplier not same");
             }
             OrderItem orderItem = OrderItem.builder()
+                    .order(order)
                     .foodId(orderItemRequest.getFoodId())
-                    .foodName(response.getFoodName())
+                    .foodName(response.getName())
                     .price(response.getPrice())
                     .build();
-            OrderItem savedItem = orderItemRepository.save(orderItem);
-            orderItems.add(savedItem);
+            orderItems.add(orderItem);
 
             totalAmount = totalAmount.add(response.getPrice());
         }
@@ -67,9 +69,10 @@ public class OrderService {
         order.setTotalAmount(totalAmount);
         order.setStatus(OrderStatus.CONFIRMED);
         order.setCreatedAt(Instant.now());
+
         Order savedOrder = orderRepository.save(order);
 
-        List<OrderItemResponse> orderItemResponse = orderItems.stream()
+        List<OrderItemResponse> orderItemResponse = savedOrder.getOrderItems().stream()
                 .map(orderItem -> OrderItemResponse.builder()
                         .orderItemId(orderItem.getOrderItemId())
                         .foodId(orderItem.getFoodId())

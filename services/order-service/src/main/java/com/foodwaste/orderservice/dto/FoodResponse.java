@@ -7,8 +7,8 @@ import java.util.UUID;
 
 @Data
 public class FoodResponse {
-    private UUID foodId;
+    private UUID id;
     private UUID supplierId;
-    private String foodName;
+    private String name;
     private BigDecimal price;
 }

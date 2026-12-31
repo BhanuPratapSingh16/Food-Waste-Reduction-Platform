@@ -15,7 +15,7 @@ public class FoodClient {
 
     public FoodResponse getFoodItem(UUID foodId){
         return foodRestClient.get()
-                .uri("/api/internal/foods/{foodId}", foodId)
+                .uri("/internal/foods/{foodId}", foodId)
                 .retrieve()
                 .body(FoodResponse.class);
     }
