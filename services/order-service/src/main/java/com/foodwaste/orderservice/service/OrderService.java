@@ -67,19 +67,13 @@ public class OrderService {
         order.setSupplierId(supplierId);
         order.setOrderItems(orderItems);
         order.setTotalAmount(totalAmount);
-        order.setStatus(OrderStatus.CONFIRMED);
+        order.setStatus(OrderStatus.PENDING);
         order.setCreatedAt(Instant.now());
 
         Order savedOrder = orderRepository.save(order);
 
         List<OrderItemResponse> orderItemResponse = savedOrder.getOrderItems().stream()
-                .map(orderItem -> OrderItemResponse.builder()
-                        .orderItemId(orderItem.getOrderItemId())
-                        .foodId(orderItem.getFoodId())
-                        .foodName(orderItem.getFoodName())
-                        .price(orderItem.getPrice())
-                        .build()
-                ).toList();
+                .map(this::buildOrderItemResponse).toList();
 
         return OrderResponse.builder()
                 .orderId(savedOrder.getId())
@@ -89,6 +83,80 @@ public class OrderService {
                 .amount(savedOrder.getTotalAmount())
                 .status(savedOrder.getStatus())
                 .createdAt(savedOrder.getCreatedAt())
+                .build();
+    }
+
+    public List<OrderResponse> getOrdersByCustomer(UUID customerId) {
+        List<Order> orders = orderRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+        return orders.stream().map(
+                order -> OrderResponse.builder()
+                            .orderId(order.getId())
+                            .supplierId(order.getSupplierId())
+                            .customerId(order.getCustomerId())
+                            .orderItems(buildOrderItemsResponseList(order))
+                            .amount(order.getTotalAmount())
+                            .status(order.getStatus())
+                            .createdAt(order.getCreatedAt())
+                            .build()
+        ).toList();
+    }
+
+    public List<OrderResponse> getOrdersBySupplier(UUID supplierId){
+        List<Order> orders = orderRepository.findBySupplierIdOrderByCreatedAtDesc(supplierId);
+        return orders.stream().map(
+                order -> OrderResponse.builder()
+                        .orderId(order.getId())
+                        .supplierId(order.getSupplierId())
+                        .customerId(order.getCustomerId())
+                        .orderItems(buildOrderItemsResponseList(order))
+                        .amount(order.getTotalAmount())
+                        .status(order.getStatus())
+                        .createdAt(order.getCreatedAt())
+                        .build()
+        ).toList();
+    }
+
+    public OrderResponse getOrderByIdAndCustomerId(UUID orderId, UUID customerId){
+        Order order = orderRepository.findByIdAndCustomerId(orderId, customerId).orElseThrow(() -> new RuntimeException("Order not found!"));
+        return buildOrderResponse(order);
+    }
+
+    public OrderResponse getOrderByIdAndSupplierId(UUID orderId, UUID supplierId){
+        Order order = orderRepository.findByIdAndSupplierId(orderId, supplierId).orElseThrow(() -> new RuntimeException("Order not found!"));
+        return buildOrderResponse(order);
+    }
+
+    public OrderResponse updateOrderStatusBySupplier(UUID orderId, UUID supplierId, OrderStatus status){
+        Order order = orderRepository.findByIdAndSupplierId(orderId, supplierId).orElseThrow(() -> new RuntimeException("Order not found!"));
+        order.setStatus(status);
+        Order savedOrder = orderRepository.save(order);
+        return buildOrderResponse(savedOrder);
+    }
+
+    private List<OrderItemResponse> buildOrderItemsResponseList(Order order){
+        return order.getOrderItems().stream().map(
+                this::buildOrderItemResponse
+        ).toList();
+    }
+
+    private OrderItemResponse buildOrderItemResponse(OrderItem orderItem){
+        return OrderItemResponse.builder()
+                .orderItemId(orderItem.getOrderItemId())
+                .foodId(orderItem.getFoodId())
+                .foodName(orderItem.getFoodName())
+                .price(orderItem.getPrice())
+                .build();
+    }
+
+    private OrderResponse buildOrderResponse(Order order){
+        return OrderResponse.builder()
+                .orderId(order.getId())
+                .supplierId(order.getSupplierId())
+                .customerId(order.getCustomerId())
+                .orderItems(buildOrderItemsResponseList(order))
+                .amount(order.getTotalAmount())
+                .status(order.getStatus())
+                .createdAt(order.getCreatedAt())
                 .build();
     }
 }

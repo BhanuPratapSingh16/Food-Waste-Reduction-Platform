@@ -7,6 +7,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.RegexRequestMatcher;
 
 @Configuration
 public class SecurityConfig {
@@ -18,6 +19,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/orders/create-order").hasRole("CUSTOMER")
+                        .requestMatchers(RegexRequestMatcher.regexMatcher(".*/customer/.*")).hasRole("CUSTOMER")
+                        .requestMatchers(RegexRequestMatcher.regexMatcher(".*/supplier/.*")).hasRole("SUPPLIER")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth ->
